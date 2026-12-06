@@ -1,6 +1,7 @@
 
 import streamlit as st
 from PIL import Image
+from predict import predict_disease
 
 st.set_page_config(
     page_title="Smart Agriculture System",
@@ -9,11 +10,11 @@ st.set_page_config(
 )
 
 st.title("🌱 AI-Based Smart Agricultural System")
-st.subheader("Pest Detection and Pesticide Recommendation")
+st.subheader("Plant Disease Detection and Management")
 
 st.write(
     "An AI-powered system to help farmers identify "
-    "crop pests and find suitable pest management methods."
+    "plant diseases using captured leaf images."
 )
 
 st.sidebar.title("Navigation")
@@ -37,25 +38,24 @@ if page == "Home":
     ### Our Project Features
 
     - Multiple crop support
-    - AI-based pest detection
-    - Crop image upload
+    - AI-based plant disease detection
+    - Live camera image capture
+    - Disease identification
     - Pest management recommendations
-    - Detection history
     """)
 
 # PEST DETECTION PAGE
-
 elif page == "Pest Detection":
 
-    st.header("🌱 Universal Crop Image Capture")
+    st.header("🌱 Plant Disease Detection")
 
     st.write(
-        "Capture an image of any crop, fruit, vegetable or plant."
+        "Capture a clear image of a plant leaf using your camera."
     )
 
     crop = st.text_input(
-        "Enter Crop / Vegetable / Fruit Name",
-        placeholder="Example: Tomato, Rice, Mango, Onion"
+        "Enter Crop Name",
+        placeholder="Example: Tomato, Potato, Apple"
     )
 
     captured_image = st.camera_input("📸 Capture your plant image")
@@ -70,33 +70,53 @@ elif page == "Pest Detection":
             use_container_width=True
         )
 
-        if crop:
-            st.write("Selected plant:", crop)
-
         if st.button("Analyse Image"):
 
             if crop.strip():
-                st.info(
-                    "Image received successfully. "
-                    "AI detection will be connected after model training."
-                )
-            else:
-                st.warning(
-                    "Please enter the crop or plant name."
+
+                with st.spinner("AI is analysing your plant image..."):
+
+                    image = Image.open(captured_image).convert("RGB")
+
+                    disease, confidence = predict_disease(image)
+
+                st.success("Analysis completed!")
+
+                st.subheader("AI Detection Result")
+
+                st.write("**Entered Crop:**", crop)
+
+                st.write(
+                    "**Predicted Category:**",
+                    disease.replace("___", " - ").replace("_", " ")
                 )
 
+                st.metric(
+                    "Model Confidence",
+                    f"{confidence:.2f}%"
+                )
+
+                st.warning(
+                    "This is an AI prediction, not a confirmed diagnosis. "
+                    "Check the result with an agricultural expert."
+                )
+
+            else:
+                st.warning("Please enter the crop name.")
 
 # RECOMMENDATIONS PAGE
 elif page == "Recommendations":
 
-    st.header("🌿 Pest Management Recommendations")
+    st.header("🌿 Plant Disease Management")
 
     st.write(
-        "This section will display suitable pest management "
-        "recommendations after AI detection."
+        "Suitable disease management recommendations "
+        "will be added in the next stage."
     )
 
-    st.info("AI recommendations will be added after model training.")
+    st.info(
+        "We will connect disease-specific recommendations next."
+    )
 
 # ABOUT PAGE
 elif page == "About":
@@ -105,8 +125,10 @@ elif page == "About":
 
     st.write("""
     This project uses Artificial Intelligence and image
-    classification to identify agricultural pests and
-    help farmers manage crop pest problems.
+    classification to identify plant diseases and help
+    farmers understand possible crop problems.
+
+    The current AI model is trained using the PlantVillage dataset.
     """)
 
 st.divider()
